@@ -1,48 +1,34 @@
 import { useState } from "react";
-import Operations from "../components/Operations";
 import Chart from "../components/Ui/chart";
 import type { Column } from "../types/column";
 import type { Task } from "../types/todo";
+import NewTask from "../components/NewTask";
+import AddCol from "../components/AddCol";
 
 const MainPage = () => {
-  const [textTask, settextTask] = useState("");
-  const [textCol, setTextCol] = useState("");
   const [columns, setColumns] = useState<Column[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
 
-  // New Task Input
-  const handleInputValue = (e: React.ChangeEvent<HTMLInputElement>) =>
-    settextTask(e.target.value);
-
-  // Column Input
-  const handleInputCol = (e: React.ChangeEvent<HTMLInputElement>) =>
-    setTextCol(e.target.value);
-
-  // Operation of adding new task
-  const handleNewTask = () => {
-    if (!textTask.trim()) return;
-
+  // Adding new task
+  const handleNewTask = (title: string, description: string) => {
     const newTask: Task = {
       id: String(Date.now()),
-      title: textTask.trim(),
+      title: title.trim(),
+      description: description.trim(),
       status: columns[0].id,
     };
 
     setTasks([...tasks, newTask]);
-    settextTask("");
   };
 
-  // Operation of adding new column
-  const handleAddCol = () => {
-    if (!textCol.trim() || columns.length >= 3) return;
-
+  // Adding new column
+  const handleAddCol = (title: string) => {
     const newCol: Column = {
       id: String(Date.now()),
-      title: textCol.trim(),
+      title: title.trim(),
     };
 
     setColumns([...columns, newCol]);
-    setTextCol("");
   };
 
   // Move next column
@@ -85,6 +71,7 @@ const MainPage = () => {
     );
   };
 
+  
   return (
     <div className="grid grid-cols-6 md:grid-cols-12 gap-3 items-start">
       <div className="col-span-6">
@@ -96,21 +83,9 @@ const MainPage = () => {
         />
       </div>
       <div className="col-span-6 flex flex-col justify-center gap-5">
-        <Operations
-          value={textTask}
-          onChange={handleInputValue}
-          placeholder="Enter new task..."
-          btClick={handleNewTask}
-          btLbl="New Task"
-        />
+        <NewTask onAddTask={handleNewTask} columnsCount={columns.length} />
 
-        <Operations
-          value={textCol}
-          onChange={handleInputCol}
-          placeholder="Enter new column..."
-          btClick={handleAddCol}
-          btLbl="Add Col"
-        />
+        <AddCol onAddCol={handleAddCol} columnsCount={columns.length} />
       </div>
     </div>
   );
